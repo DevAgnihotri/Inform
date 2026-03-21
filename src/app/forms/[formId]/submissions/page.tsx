@@ -296,6 +296,12 @@ export default function SubmissionsPage({ params }: { params: Promise<{ formId: 
 
           {formId && (
             <div className="flex items-center gap-2">
+              <Link
+                href={`/forms/${formId}/analytics`}
+                className="paper-button px-3 py-2 bg-white text-black border-2 border-black/20 hover:border-black/40 font-bold"
+              >
+                Analytics Page
+              </Link>
               {/* <IntegrationButton formId={formId} /> */}
               <ShareButton url={shareUrl || undefined} label="Share" />
             </div>

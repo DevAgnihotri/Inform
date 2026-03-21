@@ -1,7 +1,7 @@
 "use client";
 
 import { useForm, Controller } from "react-hook-form";
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useRef } from "react";
 import { Field, MultiStepConfig, FormStyling } from "@/types/form";
 import { getVisibleFields } from "@/lib/conditionalLogic";
 import { validateField, mergeValidationRules, getReactHookFormValidation } from "@/lib/validation";
@@ -62,6 +62,7 @@ export default function EmbedFormRenderer({
   const [submitting, setSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [respondentId, setRespondentId] = useState<string>("");
+  const formStartTimeRef = useRef<number>(Date.now());
 
   const {
     register,
@@ -106,6 +107,30 @@ export default function EmbedFormRenderer({
 
   const isMultiStep = !!multiStepConfig?.enabled && (multiStepConfig?.steps?.length ?? 0) > 1;
 
+  const promptForTimeSpentMinutes = useCallback((): number | null => {
+    if (typeof window === "undefined") return null;
+
+    while (true) {
+      const elapsedMinutes = Math.max(1, Math.round((Date.now() - formStartTimeRef.current) / 60000));
+      const input = window.prompt(
+        `How many minutes did you spend completing this form?\n(Required, e.g. ${elapsedMinutes})`,
+        String(elapsedMinutes)
+      );
+
+      if (input === null) {
+        return null;
+      }
+
+      const normalizedInput = input.trim().replace(",", ".");
+      const value = Number(normalizedInput);
+      if (Number.isFinite(value) && value > 0) {
+        return Math.round(value * 100) / 100;
+      }
+
+      window.alert("Please enter a valid number greater than 0.");
+    }
+  }, []);
+
   // Font family
   const fontFamily = useMemo(() => getFontFamily(styling?.fontFamily || "system"), [styling?.fontFamily]);
 
@@ -144,11 +169,17 @@ export default function EmbedFormRenderer({
         return;
       }
 
+      const timeSpentMinutes = promptForTimeSpentMinutes();
+      if (timeSpentMinutes === null) {
+        setSubmitting(false);
+        return;
+      }
+
       try {
         const response = await fetch(`/api/forms/${formId}/submit`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...data, respondentId }),
+          body: JSON.stringify({ ...data, respondentId, timeSpentMinutes }),
         });
 
         if (!response.ok) {

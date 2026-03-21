@@ -524,6 +524,7 @@ export default function FormRenderer({
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
   const [tempSubmissionId] = useState(() => `temp_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`);
   const [quizScore, setQuizScore] = useState<QuizScore | null>(null);
+  const formStartTimeRef = useRef<number>(Date.now());
 
   
   // Memoize CSS variables to avoid recalculation
@@ -641,6 +642,30 @@ export default function FormRenderer({
     return Object.keys(errors).length === 0;
   }, [visibleFieldIds, validateFieldWithRules]);
 
+  const promptForTimeSpentMinutes = useCallback((): number | null => {
+    if (typeof window === "undefined") return null;
+
+    while (true) {
+      const elapsedMinutes = Math.max(1, Math.round((Date.now() - formStartTimeRef.current) / 60000));
+      const input = window.prompt(
+        `How many minutes did you spend completing this form?\n(Required, e.g. ${elapsedMinutes})`,
+        String(elapsedMinutes)
+      );
+
+      if (input === null) {
+        return null;
+      }
+
+      const normalizedInput = input.trim().replace(",", ".");
+      const value = Number(normalizedInput);
+      if (Number.isFinite(value) && value > 0) {
+        return Math.round(value * 100) / 100;
+      }
+
+      window.alert("Please enter a valid number greater than 0.");
+    }
+  }, []);
+
   // Validate fields in a specific step
   async function validateStep(stepIndex: number): Promise<boolean> {
     if (!multiStepConfig) return true;
@@ -712,9 +737,15 @@ export default function FormRenderer({
         : `/api/forms/${formId}/submit`;
         
       const method = isEditMode ? "PUT" : "POST";
-      const body = isEditMode 
-        ? { ...processedValues, editToken } 
-        : { ...processedValues, respondentId };
+      const timeSpentMinutes = !isEditMode && !isPreview ? promptForTimeSpentMinutes() : null;
+      if (!isEditMode && !isPreview && timeSpentMinutes === null) {
+        setStatus("idle");
+        return;
+      }
+
+      const body = isEditMode
+        ? { ...processedValues, editToken }
+        : { ...processedValues, respondentId, timeSpentMinutes };
 
       const res = await fetch(url, {
         method,

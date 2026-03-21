@@ -1,31 +1,35 @@
 
-import { AnalyticsCard } from "@/components/analytics";
+import Link from "next/link";
 
-export default function AnalyticsPage() {
-  // Dummy data for illustration
-  const stats = [
-    { title: 'Total Views', value: '1,402' },
-    { title: 'Submissions', value: '356' },
-    { title: 'Conversion Rate', value: '25.4%' },
-    { title: 'Average Time', value: '1m 24s' },
-  ];
+export default async function AnalyticsPage({ params }: { params: Promise<{ formId: string }> }) {
+  const { formId } = await params;
 
   return (
     <div className="max-w-5xl mx-auto p-4 sm:p-6 lg:p-8">
-      <h1 className="text-4xl font-bold text-black mb-8 font-paper text-center">
-        Form Analytics
-      </h1>
-      
-      {/* Responsive Grid for Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-        {stats.map((stat) => (
-          <AnalyticsCard key={stat.title} title={stat.title} value={stat.value} />
-        ))}
+      <div className="flex items-center justify-between gap-3 mb-8">
+        <h1 className="text-4xl font-bold text-black font-paper">
+          Analytics
+        </h1>
+        <Link
+          href={`/forms/${formId}/submissions`}
+          className="paper-button px-3 py-2 bg-white text-black border-2 border-black/20 hover:border-black/40 font-bold"
+        >
+          Responses Page
+        </Link>
       </div>
 
-      {/* Other analytics components would go here */}
-      <div className="mt-8">
-        {/* e.g., <SubmissionChart /> */}
+      <div className="paper-card p-6 border-2 border-black/10 bg-white">
+        <p className="text-black/70 font-bold">
+          Detailed analytics are available on the submissions dashboard tabs.
+        </p>
+        <div className="mt-4">
+          <Link
+            href={`/forms/${formId}/submissions`}
+            className="inline-flex paper-button px-4 py-2 bg-black text-white border-2 border-black hover:bg-white hover:text-black font-bold"
+          >
+            Open Responses and Analytics
+          </Link>
+        </div>
       </div>
     </div>
   );
