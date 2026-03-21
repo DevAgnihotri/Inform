@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { resolveSessionUserId } from "@/lib/session-user";
 
 export async function GET(_req: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
@@ -36,8 +37,9 @@ export async function GET(_req: NextRequest, context: { params: Promise<{ id: st
 export async function PUT(req: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
     const session = await getServerSession(authOptions);
+    const userId = await resolveSessionUserId(session);
 
-    if (!session?.user?.id) {
+    if (!userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -68,11 +70,11 @@ export async function PUT(req: NextRequest, context: { params: Promise<{ id: str
       return NextResponse.json({ error: "Form not found" }, { status: 404 });
     }
 
-    if (form.userId !== session.user.id) {
+    if (form.userId !== userId) {
       const collaborator = await prisma.collaborator.findFirst({
         where: {
           formId: id,
-          userId: session.user.id,
+          userId,
           role: "EDITOR",
         },
       });
@@ -122,8 +124,9 @@ export async function PUT(req: NextRequest, context: { params: Promise<{ id: str
 export async function PATCH(req: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
     const session = await getServerSession(authOptions);
+    const userId = await resolveSessionUserId(session);
 
-    if (!session?.user?.id) {
+    if (!userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -155,11 +158,11 @@ export async function PATCH(req: NextRequest, context: { params: Promise<{ id: s
       return NextResponse.json({ error: "Form not found" }, { status: 404 });
     }
 
-    if (form.userId !== session.user.id) {
+    if (form.userId !== userId) {
       const collaborator = await prisma.collaborator.findFirst({
         where: {
           formId: id,
-          userId: session.user.id,
+          userId,
           role: "EDITOR",
         },
       });
@@ -210,8 +213,9 @@ export async function PATCH(req: NextRequest, context: { params: Promise<{ id: s
 export async function DELETE(_req: NextRequest, context: { params: Promise<{ id: string }> }) {
   try {
     const session = await getServerSession(authOptions);
+    const userId = await resolveSessionUserId(session);
 
-    if (!session?.user?.id) {
+    if (!userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -227,7 +231,7 @@ export async function DELETE(_req: NextRequest, context: { params: Promise<{ id:
       return NextResponse.json({ error: "Form not found" }, { status: 404 });
     }
 
-    if (form.userId !== session.user.id) {
+    if (form.userId !== userId) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 

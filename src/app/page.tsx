@@ -235,7 +235,7 @@ export default function Home() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    "name": "AnyForm",
+    "name": "Inform",
     "applicationCategory": "BusinessApplication",
     "operatingSystem": "Web",
     "offers": {
@@ -690,7 +690,7 @@ export default function Home() {
                       One line of code to embed your form on any website. Works with WordPress, Webflow, Notion, and more.
                     </p>
                     <code className="text-xs bg-black/5 border border-black/10 px-3 py-1.5 rounded font-mono text-black/80 inline-block">
-                      &lt;script src=&quot;anyform.com/embed.js&quot;&gt;&lt;/script&gt;
+                      &lt;script src=&quot;inform.com/embed.js&quot;&gt;&lt;/script&gt;
                     </code>
                   </div>
                 </div>
@@ -804,29 +804,9 @@ export default function Home() {
 
       <footer className="bg-transparent py-12 border-t-2 border-black/5">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-6">
+          <div className="flex items-center justify-center">
             <div className="flex items-center gap-2 text-black font-bold text-xl">
-              <span>AnyForm</span>
-            </div>
-            {/* Product Hunt Badge - Subtle */}
-            <a
-              href="https://www.producthunt.com/products/anyform-2?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-anyform-2"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="opacity-70 hover:opacity-100 transition-opacity grayscale hover:grayscale-0"
-            >
-              <img
-                src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1053675&theme=neutral&t=1766549102046"
-                alt="AnyForm - create forms in seconds | Product Hunt"
-                width="200"
-                height="43"
-                style={{ height: '43px', width: '200px' }}
-              />
-            </a>
-            <div className="flex gap-8 text-sm text-black/60 font-bold">
-              <a href="/privacy" className="hover:text-black">Privacy</a>
-              <a href="/terms" className="hover:text-black">Terms</a>
-              <a href="#" className="hover:text-black">Twitter</a>
+              <span>Inform</span>
             </div>
           </div>
         </div>

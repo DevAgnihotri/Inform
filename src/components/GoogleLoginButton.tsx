@@ -9,8 +9,6 @@ import {
   useSession,
 } from "next-auth/react";
 
-import { signInWithGoogle, signOutFromFirebase } from "@/lib/firebase-auth";
-
 export default function GoogleLoginButton() {
   const { data: session, status } = useSession();
   const [loading, setLoading] = useState(false);
@@ -18,18 +16,7 @@ export default function GoogleLoginButton() {
   const handleSignIn = async () => {
     setLoading(true);
     try {
-      const { idToken } = await signInWithGoogle();
-      const result = await nextAuthSignIn("firebase", {
-        idToken,
-        redirect: false,
-      });
-
-      if (result?.error) {
-        throw new Error(result.error);
-      }
-
-      // Use direct navigation for faster redirect
-      window.location.href = "/dashboard";
+      await nextAuthSignIn("google", { callbackUrl: "/dashboard" });
     } catch (error) {
       console.error("Failed to sign in:", error);
       alert("Failed to sign in. Please try again.");
@@ -41,7 +28,6 @@ export default function GoogleLoginButton() {
   const handleSignOut = async () => {
     setLoading(true);
     try {
-      await signOutFromFirebase();
       await nextAuthSignOut({ redirect: false });
       // Use direct navigation for faster redirect
       window.location.href = "/";

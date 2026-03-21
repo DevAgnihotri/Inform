@@ -1,4 +1,4 @@
-# 🎤 AnyForm - AI-Powered Form Builder
+# 🎤 Inform - AI-Powered Form Builder
 
 > Transform conversations into forms in seconds using **Google Gemini 3 API**
 
@@ -11,7 +11,7 @@
 
 ## 🌟 Overview
 
-**AnyForm** is an AI-powered form builder that transforms natural language into fully functional, production-ready forms in seconds. Simply describe what you need—or better yet, **speak it**—and watch as Gemini 3 creates a professional form instantly.
+**Inform** is an AI-powered form builder that transforms natural language into fully functional, production-ready forms in seconds. Simply describe what you need—or better yet, **speak it**—and watch as Gemini 3 creates a professional form instantly.
 
 ### ✨ Key Features
 
@@ -26,7 +26,7 @@
 
 ### Quick Preview
 
-![AnyForm Landing Page](https://i.imgur.com/Y6JkRtj.png)
+![Inform Landing Page](https://i.imgur.com/Y6JkRtj.png)
 
 ---
 
@@ -43,8 +43,8 @@
 1. **Clone the repository**
 
 ```bash
-git clone https://github.com/yourusername/anyform.git
-cd anyform
+git clone https://github.com/yourusername/Inform.git
+cd Inform
 ```
 
 2. **Install dependencies**
@@ -59,7 +59,7 @@ Create a `.env` file in the root directory:
 
 ```env
 # Database
-DATABASE_URL="postgresql://user:password@localhost:5432/anyform"
+DATABASE_URL="postgresql://user:password@localhost:5432/Inform"
 
 # NextAuth
 NEXTAUTH_URL="http://localhost:3000"
@@ -135,7 +135,7 @@ Visit [http://localhost:3000](http://localhost:3000)
 
 ## 🎤 Voice Mode Architecture
 
-The Voice Mode feature is the standout innovation of AnyForm:
+The Voice Mode feature is the standout innovation of Inform:
 
 ```
 User Speech → Web Speech API → Text Transcript 
@@ -166,7 +166,7 @@ Gemini 3 API → Form Structure → React Components
 
 ## 🤖 Gemini 3 Integration
 
-AnyForm leverages Gemini 3 extensively:
+Inform leverages Gemini 3 extensively:
 
 ### Text Generation
 ```typescript
@@ -194,7 +194,7 @@ const schema = {
 ## 📂 Project Structure
 
 ```
-anyform/
+Inform/
 ├── src/
 │   ├── app/                    # Next.js App Router
 │   │   ├── page.tsx           # Homepage
@@ -222,7 +222,7 @@ anyform/
 
 ## 🎨 Design Philosophy
 
-AnyForm features a unique **"Paper Wireframe"** aesthetic:
+Inform features a unique **"Paper Wireframe"** aesthetic:
 
 - ✏️ Hand-drawn style (Patrick Hand font)
 - ⚫ Black & white color scheme

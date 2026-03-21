@@ -5,7 +5,6 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import GoogleProvider from "next-auth/providers/google";
 
 import { prisma } from "./prisma";
-import { firebaseAdminAuth } from "./firebase-admin";
 
 const providers: NextAuthOptions["providers"] = [];
 
@@ -88,109 +87,6 @@ providers.push(
   })
 );
 
-providers.push(
-  CredentialsProvider({
-    id: "firebase",
-    name: "Firebase",
-    credentials: {
-      idToken: { label: "Firebase ID Token", type: "text" },
-    },
-    async authorize(credentials) {
-      if (!credentials?.idToken) {
-        throw new Error("Missing Firebase ID token");
-      }
-
-      try {
-        const decoded = await firebaseAdminAuth().verifyIdToken(
-          credentials.idToken
-        );
-
-        const email = decoded.email;
-
-        if (!email) {
-          throw new Error("Firebase account does not have an email");
-        }
-
-        const displayName = decoded.name || "";
-
-        let user = await prisma.user.findUnique({
-          where: { email },
-        });
-
-        if (!user) {
-          const hashedPassword = await bcrypt.hash(
-            randomBytes(32).toString("hex"),
-            10
-          );
-
-          user = await prisma.user.create({
-            data: {
-              email,
-              name: displayName,
-              password: hashedPassword,
-            },
-          });
-        } else {
-          const updates: {
-            name?: string;
-            password?: string;
-          } = {};
-
-          if (!user.name && displayName) {
-            updates.name = displayName;
-          }
-
-          if (!user.password) {
-            updates.password = await bcrypt.hash(
-              randomBytes(32).toString("hex"),
-              10
-            );
-          }
-
-          if (Object.keys(updates).length > 0) {
-            user = await prisma.user.update({
-              where: { id: user.id },
-              data: updates,
-            });
-          }
-        }
-
-        return {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          image: user.image,
-          isAnonymous: user.isAnonymous,
-        };
-      } catch (error) {
-        // Enhanced error logging for debugging
-        if (error instanceof Error) {
-          console.error("Firebase ID token verification failed:", {
-            message: error.message,
-            name: error.name,
-            stack: error.stack,
-          });
-          
-          // Check if it's a Firebase Admin initialization error
-          if (error.message.includes("Missing Firebase Admin credentials")) {
-            throw new Error(
-              "Firebase Admin not configured. Please set FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, and FIREBASE_PRIVATE_KEY environment variables."
-            );
-          }
-          
-          // Check if it's a token verification error
-          if (error.message.includes("auth/") || error.message.includes("Firebase")) {
-            throw new Error(`Firebase verification failed: ${error.message}`);
-          }
-        }
-        
-        console.error("Firebase ID token verification failed:", error);
-        throw new Error("Firebase verification failed");
-      }
-    },
-  })
-);
-
 export const authOptions: NextAuthOptions = {
   providers,
   callbacks: {
@@ -250,7 +146,7 @@ export const authOptions: NextAuthOptions = {
       }
       return session;
     },
-    async jwt({ token, user }) {
+    async jwt({ token, user, account }) {
       if (user) {
         // Store user data in the token to avoid database lookups in session callback
         // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -263,6 +159,28 @@ export const authOptions: NextAuthOptions = {
         // eslint-disable-next-line @typescript-eslint/ban-ts-comment
         // @ts-ignore - adding isAnonymous to token
         token.isAnonymous = (user as { isAnonymous?: boolean }).isAnonymous || false;
+      }
+
+      // For Google OAuth, map token subject to the local DB user ID.
+      // This prevents FK errors when APIs use session.user.id as userId.
+      if (account?.provider === "google" && token.email) {
+        const dbUser = await prisma.user.findUnique({
+          where: { email: token.email as string },
+          select: { id: true, name: true, email: true, image: true, isAnonymous: true },
+        });
+
+        if (dbUser) {
+          token.sub = dbUser.id;
+          // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+          // @ts-ignore - augmenting token with user data
+          token.id = dbUser.id;
+          token.name = dbUser.name;
+          token.email = dbUser.email;
+          token.image = dbUser.image;
+          // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+          // @ts-ignore - adding isAnonymous to token
+          token.isAnonymous = dbUser.isAnonymous;
+        }
       }
       return token;
     },

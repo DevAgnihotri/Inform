@@ -25,16 +25,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!form) return { title: "Form Not Found" };
 
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.anyform.live';
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://www.inform.live';
   const formUrl = `${baseUrl}/f/${id}`;
   const ogImageUrl = `${baseUrl}/f/${id}/opengraph-image`;
 
   return {
     title: form.title,
-    description: "Fill out this form on AnyForm",
+    description: "Fill out this form on Inform",
     openGraph: {
       title: form.title,
-      description: "Fill out this form on AnyForm",
+      description: "Fill out this form on Inform",
       type: "website",
       url: formUrl,
       images: [
@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     twitter: {
       card: "summary_large_image",
       title: form.title,
-      description: "Fill out this form on AnyForm",
+      description: "Fill out this form on Inform",
       images: [ogImageUrl],
     }
   };
@@ -144,7 +144,7 @@ export default async function PublicFormPage({ params }: Props) {
                 className="inline-flex items-center gap-1.5 text-xs font-medium opacity-60 hover:opacity-100 transition-opacity"
                 style={{ color: 'var(--foreground)' }}
               >
-                Powered by <strong>AnyForm</strong>
+                Powered by <strong>Inform</strong>
               </a>
             </div>
           </div>
@@ -199,7 +199,7 @@ export default async function PublicFormPage({ params }: Props) {
                className="inline-flex items-center gap-1.5 text-xs font-bold opacity-60 hover:opacity-100 transition-opacity font-paper"
                style={{ color: 'var(--foreground)' }}
              >
-               Powered by <strong>AnyForm</strong>
+               Powered by <strong>Inform</strong>
              </a>
           </div>
         </div>

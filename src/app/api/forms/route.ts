@@ -39,6 +39,16 @@ export async function POST(req: Request) {
       }
     }
 
+    // Resolve userId from email to avoid stale-session FK mismatches.
+    let resolvedUserId: string | null = null;
+    if (session?.user?.email) {
+      const dbUser = await prisma.user.findUnique({
+        where: { email: session.user.email },
+        select: { id: true },
+      });
+      resolvedUserId = dbUser?.id ?? null;
+    }
+
     const created = await prisma.form.create({
       data: {
         title,
@@ -51,7 +61,7 @@ export async function POST(req: Request) {
         quizMode: quizMode || null,
         limitOneResponse: limitOneResponse || false,
         saveAndEdit: saveAndEdit || false,
-        userId: session?.user?.id || null,
+        userId: resolvedUserId,
         // Scheduling & Access Control
         closesAt: closesAt ? new Date(closesAt) : null,
         opensAt: opensAt ? new Date(opensAt) : null,

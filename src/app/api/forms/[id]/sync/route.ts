@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { pusherServer } from "@/lib/pusher";
+import { resolveSessionUserId } from "@/lib/session-user";
 
 export async function POST(
   req: NextRequest,
@@ -10,8 +11,9 @@ export async function POST(
 ) {
   try {
     const session = await getServerSession(authOptions);
+    const userId = await resolveSessionUserId(session);
 
-    if (!session?.user?.id) {
+    if (!userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -44,14 +46,14 @@ export async function POST(
       return NextResponse.json({ error: "Form not found" }, { status: 404 });
     }
 
-    const isOwner = form.userId === session.user.id;
+    const isOwner = form.userId === userId;
     let isCollaborator = false;
 
     if (!isOwner) {
       const collaborator = await prisma.collaborator.findFirst({
         where: {
           formId: id,
-          userId: session.user.id,
+          userId,
           role: "EDITOR",
         },
       });
@@ -101,7 +103,7 @@ export async function POST(
     if (pusherServer) {
       await pusherServer.trigger(`form-${id}`, "form-update", {
         ...body,
-        updatedBy: session.user.id,
+        updatedBy: userId,
         updatedAt: new Date().toISOString(),
       });
     }

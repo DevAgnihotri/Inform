@@ -2,16 +2,19 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
 import { google } from "googleapis";
+import { getBaseUrl } from "@/lib/base-url";
 
 /**
  * GET - OAuth callback handler
  */
 export async function GET(req: NextRequest) {
   try {
+    const baseUrl = getBaseUrl();
+
     const session = await getServerSession();
     if (!session?.user?.email) {
       return NextResponse.redirect(
-        `${process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"}/auth/signin?error=unauthorized`
+        `${baseUrl}/auth/signin?error=unauthorized`
       );
     }
 
@@ -22,13 +25,13 @@ export async function GET(req: NextRequest) {
 
     if (error) {
       return NextResponse.redirect(
-        `${process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"}/dashboard?error=oauth_cancelled`
+        `${baseUrl}/dashboard?error=oauth_cancelled`
       );
     }
 
     if (!code || !state) {
       return NextResponse.redirect(
-        `${process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"}/dashboard?error=oauth_failed`
+        `${baseUrl}/dashboard?error=oauth_failed`
       );
     }
 
@@ -37,7 +40,7 @@ export async function GET(req: NextRequest) {
 
     if (!formId) {
       return NextResponse.redirect(
-        `${process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"}/dashboard?error=invalid_request`
+        `${baseUrl}/dashboard?error=invalid_request`
       );
     }
 
@@ -51,20 +54,20 @@ export async function GET(req: NextRequest) {
 
     if (!form) {
       return NextResponse.redirect(
-        `${process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"}/dashboard?error=form_not_found`
+        `${baseUrl}/dashboard?error=form_not_found`
       );
     }
 
     if (!process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
       return NextResponse.redirect(
-        `${process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"}/dashboard?error=oauth_not_configured`
+        `${baseUrl}/dashboard?error=oauth_not_configured`
       );
     }
 
     const oauth2Client = new google.auth.OAuth2(
       process.env.GOOGLE_CLIENT_ID,
       process.env.GOOGLE_CLIENT_SECRET,
-      `${process.env.NEXT_PUBLIC_BASE_URL || process.env.VERCEL_URL || "http://localhost:3000"}/api/integrations/google-sheets/oauth/callback`
+      `${baseUrl}/api/integrations/google-sheets/oauth/callback`
     );
 
     // Exchange code for tokens
@@ -72,7 +75,7 @@ export async function GET(req: NextRequest) {
     
     if (!tokens.access_token) {
       return NextResponse.redirect(
-        `${process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"}/dashboard?error=token_exchange_failed`
+        `${baseUrl}/dashboard?error=token_exchange_failed`
       );
     }
 
@@ -120,12 +123,12 @@ export async function GET(req: NextRequest) {
 
     // Redirect back to dashboard with success
     return NextResponse.redirect(
-      `${process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"}/dashboard?formId=${formId}&oauth_success=true`
+      `${baseUrl}/dashboard?formId=${formId}&oauth_success=true`
     );
   } catch (error) {
     console.error("Error in OAuth callback:", error);
     return NextResponse.redirect(
-      `${process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"}/dashboard?error=oauth_error`
+      `${baseUrl}/dashboard?error=oauth_error`
     );
   }
 }

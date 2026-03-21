@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
 import { google } from "googleapis";
+import { getBaseUrl } from "@/lib/base-url";
 
 /**
  * GET - Initiate OAuth flow for Google Sheets
@@ -42,10 +43,12 @@ export async function GET(req: NextRequest) {
       );
     }
 
+    const baseUrl = getBaseUrl();
+
     const oauth2Client = new google.auth.OAuth2(
       process.env.GOOGLE_CLIENT_ID,
       process.env.GOOGLE_CLIENT_SECRET,
-      `${process.env.NEXT_PUBLIC_BASE_URL || process.env.VERCEL_URL || "http://localhost:3000"}/api/integrations/google-sheets/oauth/callback`
+      `${baseUrl}/api/integrations/google-sheets/oauth/callback`
     );
 
     const scopes = [

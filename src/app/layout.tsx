@@ -36,41 +36,41 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://www.anyform.live'),
+  metadataBase: new URL('https://www.inform.live'),
   title: {
-    default: "AnyForm - AI Form Builder",
-    template: "%s | AnyForm"
+    default: "Inform - AI Form Builder",
+    template: "%s | Inform"
   },
   description: "Create beautiful forms instantly with AI assistance. Just describe your form, upload a file, or paste a URL, and let AI build it for you.",
   keywords: ["AI form builder", "form generator", "online forms", "survey maker", "quiz builder", "AI surveys"],
-  authors: [{ name: "AnyForm Team" }],
-  creator: "AnyForm",
-  publisher: "AnyForm",
+  authors: [{ name: "Inform Team" }],
+  creator: "Inform",
+  publisher: "Inform",
   openGraph: {
-    title: "AnyForm - AI Form Builder",
+    title: "Inform - AI Form Builder",
     description: "Stop building forms manually. Just describe them to our AI.",
-    url: 'https://www.anyform.live',
-    siteName: 'AnyForm',
+    url: 'https://www.inform.live',
+    siteName: 'Inform',
     locale: 'en_US',
     type: 'website',
     images: [
       {
-        url: 'https://www.anyform.live/og-image.png?v=3',
+        url: 'https://www.inform.live/og-image.png?v=3',
         width: 1200,
         height: 630,
-        alt: 'AnyForm Preview',
+        alt: 'Inform Preview',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    site: '@anyform',
-    title: "AnyForm - AI Form Builder",
+    site: '@inform',
+    title: "Inform - AI Form Builder",
     description: "Stop building forms manually. Just describe them to our AI.",
-    creator: "@anyform",
+    creator: "@inform",
     images: {
-      url: 'https://www.anyform.live/og-image.png?v=3',
-      alt: 'AnyForm - AI Form Builder Preview',
+      url: 'https://www.inform.live/og-image.png?v=3',
+      alt: 'Inform - AI Form Builder Preview',
       width: 1200,
       height: 630,
     },

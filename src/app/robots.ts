@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: ['/dashboard/', '/builder/', '/api/'],
     },
-    sitemap: 'https://www.anyform.live/sitemap.xml',
+    sitemap: 'https://www.inform.live/sitemap.xml',
   }
 }
 

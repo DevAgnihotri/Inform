@@ -39,7 +39,7 @@ export default function FeedbackButton() {
                         </div>
                         <div className="rounded-xl overflow-hidden border-2 border-black/10">
                             <iframe 
-                                src="https://www.anyform.live/embed/cmk0mtses0001lg04bqfc5ovy" 
+                                src="https://www.inform.live/embed/cmk0mtses0001lg04bqfc5ovy" 
                                 width="100%" 
                                 height="500" 
                                 frameBorder="0" 

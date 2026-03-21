@@ -2,8 +2,8 @@ import { MetadataRoute } from 'next'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'AnyForm - AI Form Builder',
-    short_name: 'AnyForm',
+    name: 'Inform - AI Form Builder',
+    short_name: 'Inform',
     description: 'Create beautiful forms instantly with AI assistance',
     start_url: '/',
     display: 'standalone',

@@ -89,7 +89,7 @@ export default async function Image({ params }: { params: Promise<{ formId: stri
               gap: '12px',
             }}
           >
-            {/* AnyForm Logo SVG */}
+            {/* Inform Logo SVG */}
             <svg
               viewBox="0 0 40 40"
               width="48"
@@ -168,7 +168,7 @@ export default async function Image({ params }: { params: Promise<{ formId: stri
                 letterSpacing: '-0.02em',
               }}
             >
-              AnyForm
+              Inform
             </div>
           </div>
 
@@ -228,7 +228,7 @@ export default async function Image({ params }: { params: Promise<{ formId: stri
               fontWeight: 400,
             }}
           >
-            Powered by AnyForm
+            Powered by Inform
           </div>
         </div>
       </div>

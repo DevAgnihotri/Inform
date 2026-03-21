@@ -830,7 +830,7 @@ export default function ConversationalForm({
                 {/* Branding / Footer */}
                 <div className="mt-6 text-center opacity-0 hover:opacity-100 transition-opacity duration-500 delay-1000">
                      <p className="text-[10px] text-gray-300 font-medium flex items-center justify-center gap-1.5">
-                        Powered by <span className="font-bold text-gray-400">AnyForm</span>
+                        Powered by <span className="font-bold text-gray-400">Inform</span>
                      </p>
                 </div>
             </div>

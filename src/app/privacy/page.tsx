@@ -3,8 +3,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | AnyForm',
-  description: 'Privacy Policy for AnyForm - The AI Form Builder.',
+  title: 'Privacy Policy | Inform',
+  description: 'Privacy Policy for Inform - The AI Form Builder.',
 };
 
 export default function PrivacyPolicy() {
@@ -47,7 +47,7 @@ export default function PrivacyPolicy() {
 
         <div className="space-y-8 text-black/80 font-paper">
           <p className="text-lg">
-            At AnyForm (&quot;we&quot;, &quot;us&quot;, or &quot;our&quot;), we respect your privacy and are committed to protecting the personal information you share with us. This Privacy Policy explains how we collect, use, and safeguard your information when you use our website and services.
+            At Inform (&quot;we&quot;, &quot;us&quot;, or &quot;our&quot;), we respect your privacy and are committed to protecting the personal information you share with us. This Privacy Policy explains how we collect, use, and safeguard your information when you use our website and services.
           </p>
 
           <section>
@@ -152,11 +152,11 @@ export default function PrivacyPolicy() {
             <p>
               If you have questions about this Privacy Policy, please contact us at{' '}
               <a 
-                href="mailto:support@anyform.live" 
+                href="mailto:support@inform.live" 
                 className="hover:underline"
                 style={{ color: 'var(--accent)' }}
               >
-                support@anyform.live
+                support@inform.live
               </a>
             </p>
           </section>
