@@ -85,10 +85,6 @@ export async function POST(req: NextRequest, context: { params: Promise<{ id: st
           ? Number(rawTimeSpentMinutes)
           : NaN;
 
-    if (!Number.isFinite(parsedTimeSpentMinutes) || parsedTimeSpentMinutes <= 0) {
-      return NextResponse.json({ error: "Time spent is required and must be greater than 0." }, { status: 400 });
-    }
-
     const parsedResponseDurationSeconds =
       typeof rawResponseDurationSeconds === "number"
         ? rawResponseDurationSeconds
@@ -96,13 +92,25 @@ export async function POST(req: NextRequest, context: { params: Promise<{ id: st
           ? Number(rawResponseDurationSeconds)
           : NaN;
 
+    const normalizedResponseDurationSeconds =
+      Number.isFinite(parsedResponseDurationSeconds) && parsedResponseDurationSeconds > 0
+        ? Math.round(parsedResponseDurationSeconds)
+        : null;
+
+    const normalizedTimeSpentMinutes =
+      Number.isFinite(parsedTimeSpentMinutes) && parsedTimeSpentMinutes > 0
+        ? Math.round(parsedTimeSpentMinutes * 100) / 100
+        : normalizedResponseDurationSeconds
+          ? Math.max(0.01, Math.round((normalizedResponseDurationSeconds / 60) * 100) / 100)
+          : 1;
+
     delete body._fileMetadata; // Remove metadata from answers
     delete body.respondentId; // Remove respondentId from answers
     delete body.timeSpentMinutes; // Normalize and store under internal key
     delete body.responseDurationSeconds;
-    body.__timeSpentMinutes = Math.round(parsedTimeSpentMinutes * 100) / 100;
-    if (Number.isFinite(parsedResponseDurationSeconds) && parsedResponseDurationSeconds > 0) {
-      body.__responseDurationSeconds = Math.round(parsedResponseDurationSeconds);
+    body.__timeSpentMinutes = normalizedTimeSpentMinutes;
+    if (normalizedResponseDurationSeconds) {
+      body.__responseDurationSeconds = normalizedResponseDurationSeconds;
     }
 
     // Check for previous submission if limited

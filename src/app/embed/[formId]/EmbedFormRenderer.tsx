@@ -107,28 +107,9 @@ export default function EmbedFormRenderer({
 
   const isMultiStep = !!multiStepConfig?.enabled && (multiStepConfig?.steps?.length ?? 0) > 1;
 
-  const promptForTimeSpentMinutes = useCallback((): number | null => {
-    if (typeof window === "undefined") return null;
-
-    while (true) {
-      const elapsedMinutes = Math.max(1, Math.round((Date.now() - formStartTimeRef.current) / 60000));
-      const input = window.prompt(
-        `How many minutes did you spend completing this form?\n(Required, e.g. ${elapsedMinutes})`,
-        String(elapsedMinutes)
-      );
-
-      if (input === null) {
-        return null;
-      }
-
-      const normalizedInput = input.trim().replace(",", ".");
-      const value = Number(normalizedInput);
-      if (Number.isFinite(value) && value > 0) {
-        return Math.round(value * 100) / 100;
-      }
-
-      window.alert("Please enter a valid number greater than 0.");
-    }
+  const getAutoTrackedTimeSpentMinutes = useCallback((): number => {
+    const elapsedMinutes = (Date.now() - formStartTimeRef.current) / 60000;
+    return Math.max(0.01, Math.round(elapsedMinutes * 100) / 100);
   }, []);
 
   // Font family
@@ -169,11 +150,7 @@ export default function EmbedFormRenderer({
         return;
       }
 
-      const timeSpentMinutes = promptForTimeSpentMinutes();
-      if (timeSpentMinutes === null) {
-        setSubmitting(false);
-        return;
-      }
+      const timeSpentMinutes = getAutoTrackedTimeSpentMinutes();
 
       const responseDurationSeconds = Math.max(1, Math.round((Date.now() - formStartTimeRef.current) / 1000));
 
@@ -186,7 +163,7 @@ export default function EmbedFormRenderer({
 
         if (!response.ok) {
           const err = await response.json();
-          throw new Error(err.message || "Submission failed");
+          throw new Error(err.error || err.message || "Submission failed");
         }
 
         // Notify parent window of successful submission (for embed communication)

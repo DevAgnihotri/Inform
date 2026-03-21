@@ -642,28 +642,9 @@ export default function FormRenderer({
     return Object.keys(errors).length === 0;
   }, [visibleFieldIds, validateFieldWithRules]);
 
-  const promptForTimeSpentMinutes = useCallback((): number | null => {
-    if (typeof window === "undefined") return null;
-
-    while (true) {
-      const elapsedMinutes = Math.max(1, Math.round((Date.now() - formStartTimeRef.current) / 60000));
-      const input = window.prompt(
-        `How many minutes did you spend completing this form?\n(Required, e.g. ${elapsedMinutes})`,
-        String(elapsedMinutes)
-      );
-
-      if (input === null) {
-        return null;
-      }
-
-      const normalizedInput = input.trim().replace(",", ".");
-      const value = Number(normalizedInput);
-      if (Number.isFinite(value) && value > 0) {
-        return Math.round(value * 100) / 100;
-      }
-
-      window.alert("Please enter a valid number greater than 0.");
-    }
+  const getAutoTrackedTimeSpentMinutes = useCallback((): number => {
+    const elapsedMinutes = (Date.now() - formStartTimeRef.current) / 60000;
+    return Math.max(0.01, Math.round(elapsedMinutes * 100) / 100);
   }, []);
 
   // Validate fields in a specific step
@@ -737,11 +718,7 @@ export default function FormRenderer({
         : `/api/forms/${formId}/submit`;
         
       const method = isEditMode ? "PUT" : "POST";
-      const timeSpentMinutes = !isEditMode && !isPreview ? promptForTimeSpentMinutes() : null;
-      if (!isEditMode && !isPreview && timeSpentMinutes === null) {
-        setStatus("idle");
-        return;
-      }
+      const timeSpentMinutes = !isEditMode && !isPreview ? getAutoTrackedTimeSpentMinutes() : null;
 
       const responseDurationSeconds = Math.max(1, Math.round((Date.now() - formStartTimeRef.current) / 1000));
 
