@@ -1,6 +1,5 @@
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { Pool } from "pg";
 
 declare global {
   // eslint-disable-next-line no-var
@@ -13,11 +12,9 @@ if (!process.env.DATABASE_URL) {
   throw new Error("DATABASE_URL environment variable is not set");
 }
 
-const adapter = new PrismaPg(
-  new Pool({
-    connectionString: process.env.DATABASE_URL,
-  })
-);
+const adapter = new PrismaPg({
+  connectionString: process.env.DATABASE_URL,
+});
 
 export const prisma: PrismaClient =
   global.prismaGlobal ||

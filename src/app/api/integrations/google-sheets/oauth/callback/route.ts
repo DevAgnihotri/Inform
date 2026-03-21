@@ -8,9 +8,9 @@ import { getBaseUrl } from "@/lib/base-url";
  * GET - OAuth callback handler
  */
 export async function GET(req: NextRequest) {
-  try {
-    const baseUrl = getBaseUrl();
+  const baseUrl = getBaseUrl();
 
+  try {
     const session = await getServerSession();
     if (!session?.user?.email) {
       return NextResponse.redirect(
