@@ -1,0 +1,490 @@
+@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Lato:wght@400;700&family=Merriweather:wght@400;700&family=Montserrat:wght@400;500;600;700&family=Nunito:wght@400;500;600;700&family=Open+Sans:wght@400;500;600;700&family=PT+Serif:wght@400;700&family=Playfair+Display:wght@400;700&family=Poppins:wght@400;500;600;700&family=Raleway:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=Rubik:wght@400;500;600;700&family=Source+Serif+4:wght@400;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-paper text-ink font-paper bg-paper-texture;
+  }
+  
+  /* Hand-drawn border style */
+  .border-hand {
+    border: 1.5px solid rgba(0, 0, 0, 0.3);
+    border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  }
+
+  .border-hand-sm {
+    border: 1px solid rgba(0, 0, 0, 0.3);
+    border-radius: 2px;
+  }
+}
+
+@layer components {
+  .btn-paper {
+    @apply px-4 py-2 rounded-full border border-black/30 bg-white text-black font-paper hover:bg-black/5 transition-colors;
+  }
+  
+  .input-paper {
+    @apply w-full px-4 py-2 rounded-lg border border-black/30 bg-white text-black font-paper focus:outline-none focus:border-black/60 placeholder:text-black/40;
+  }
+
+  .card-paper {
+    @apply bg-white border border-black/20 rounded-2xl p-6;
+  }
+
+  .paper-button {
+    @apply px-4 py-2 rounded-full border border-black/30 bg-white text-black font-paper hover:bg-black/5 transition-all active:scale-95;
+  }
+
+  .paper-button-primary {
+    @apply border-black bg-black text-white hover:bg-black/90;
+  }
+
+  .paper-input {
+    @apply w-full px-4 py-2 rounded-lg border border-black/30 bg-white text-black font-paper focus:outline-none focus:border-black placeholder:text-black/40 transition-colors;
+  }
+
+  .paper-card {
+    @apply bg-white border border-black/20 rounded-2xl p-6 shadow-none;
+  }
+
+  .paper-badge {
+    @apply px-2 py-1 rounded-full border border-black/20 bg-white text-black text-xs font-bold;
+  }
+}
+
+
+:root {
+  /* Paper Wireframe Theme */
+  --background: #ffffff;
+  --background-subtle: #ffffff;
+  --foreground: #000000;
+  --foreground-muted: rgba(0, 0, 0, 0.6);
+  --foreground-subtle: rgba(0, 0, 0, 0.4);
+
+  /* Card Design - Flat & Bordered */
+  --card-bg: #ffffff;
+  --card-bg-hover: #ffffff;
+  --card-border: rgba(0, 0, 0, 0.3);
+  --card-border-hover: rgba(0, 0, 0, 0.5);
+  --card-radius: 12px; /* Rounded corners */
+  --card-radius-lg: 16px;
+  --card-shadow: none;
+  --card-shadow-hover: none;
+
+  /* Accent Colors - Black & White */
+  --accent: #000000;
+  --accent-hover: rgba(0, 0, 0, 0.8);
+  --accent-light: rgba(0, 0, 0, 0.05);
+  --accent-dark: #000000;
+
+  /* Status Colors - Monochrome/Patterned if needed, but keeping simple for now */
+  --success: #000000;
+  --success-hover: rgba(0, 0, 0, 0.8);
+  --success-light: rgba(0, 0, 0, 0.05);
+
+  --error: #000000;
+  --error-hover: rgba(0, 0, 0, 0.8);
+  --error-light: rgba(0, 0, 0, 0.05);
+
+  --warning: #000000;
+  --warning-hover: rgba(0, 0, 0, 0.8);
+  --warning-light: rgba(0, 0, 0, 0.05);
+
+  /* Dividers & Borders */
+  --divider: rgba(0, 0, 0, 0.2);
+  --divider-subtle: rgba(0, 0, 0, 0.1);
+
+  /* Spacing */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-2xl: 48px;
+
+  /* Typography */
+  --font-body: "Roboto", "Google Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-heading: "Roboto", "Google Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Removed @theme - using standard CSS custom properties */
+
+/* Flat Card Design Utilities */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  transition: border-color 0.15s ease;
+}
+
+.card:hover {
+  border-color: var(--card-border-hover);
+}
+
+.card-lg {
+  border-radius: var(--card-radius-lg);
+  padding: var(--spacing-xl);
+}
+
+.section {
+  padding: var(--spacing-lg) 0;
+}
+
+.section-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--foreground-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: var(--spacing-md);
+}
+
+.section-value {
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--foreground);
+  margin-bottom: var(--spacing-xs);
+}
+
+.divider {
+  height: 1px;
+  background: var(--divider);
+  border: none;
+  margin: var(--spacing-lg) 0;
+}
+
+.divider-subtle {
+  background: var(--divider-subtle);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 6px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  cursor: pointer;
+  border: none;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.btn-secondary {
+  background: var(--background-subtle);
+  color: var(--foreground);
+  border: 1px solid var(--card-border);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--card-bg-hover);
+  border-color: var(--card-border-hover);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--foreground-muted);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--card-bg);
+  color: var(--foreground);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans, var(--font-body));
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+input,
+textarea,
+select {
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 400;
+  color: var(--foreground);
+  background-color: #ffffff;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+input::placeholder,
+textarea::placeholder,
+select::placeholder {
+  color: var(--foreground-subtle);
+  opacity: 1;
+}
+
+button {
+  transition: all 0.15s ease;
+  font-weight: 500;
+}
+
+button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* Accessibility: Screen reader only content */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* Accessibility: Visible focus indicators for keyboard navigation */
+*:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Custom animations for voice input */
+@keyframes pulse-slow {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes ping-slow {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  75%,
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+@keyframes bounce-subtle {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.animate-ping-slow {
+  animation: ping-slow 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.animate-bounce-subtle {
+  animation: bounce-subtle 1s ease-in-out infinite;
+}
+
+.animate-slide-in {
+  animation: slide-in 0.3s ease-out;
+}
+
+.animate-fade-in {
+  animation: fade-in 0.2s ease-out;
+}
+
+.animate-scale-in {
+  animation: scale-in 0.2s ease-out;
+}
+
+/* Tutorial and Help Modal Animations */
+@keyframes scale-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-scale-in {
+  animation: scale-in 0.2s ease-out;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  background-color: #ffffff;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-light);
+}
+
+/* Duplicate animations removed - kept first definitions above */
+
+.scrollbar-hidden {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hidden::-webkit-scrollbar {
+  display: none;
+}
+
+/* Demo typing animation */
+@keyframes typing {
+  from {
+    width: 0
+  }
+
+  to {
+    width: 100%
+  }
+}
+
+@keyframes blink-caret {
+
+  from,
+  to {
+    opacity: 1
+  }
+
+  50% {
+    opacity: 0
+  }
+}
+
+.demo-typing {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  animation: typing 2s steps(50, end) infinite alternate;
+}
+
+/* Animate pulse once for demo result */
+@keyframes pulse-once {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-pulse-once {
+  animation: pulse-once 0.5s ease-out forwards;
+  animation-delay: 2s;
+  opacity: 0;
+}
+@layer components {
+  .paper-texture {
+    background-color: #f5f5f5;
+    background-image: radial-gradient(circle, #ddd 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+
+  .paper-card {
+    @apply bg-white border border-black rounded-[24px] font-paper;
+  }
+  
+  .paper-button {
+    @apply bg-white border-2 border-black rounded-full font-paper font-bold transition-all hover:bg-gray-50;
+  }
+
+  .paper-button-primary {
+    @apply bg-black text-white border-2 border-black rounded-full font-paper font-bold transition-all hover:bg-gray-800;
+  }
+
+  .paper-input {
+    @apply bg-white border-2 border-black rounded-[20px] font-paper focus:outline-none focus:ring-0 focus:shadow-none transition-all;
+  }
+  
+  .paper-badge {
+    @apply bg-white border-2 border-black px-4 py-2 rounded-full text-sm font-bold tracking-wide font-paper;
+  }
+}
