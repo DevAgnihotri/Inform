@@ -743,9 +743,11 @@ export default function FormRenderer({
         return;
       }
 
+      const responseDurationSeconds = Math.max(1, Math.round((Date.now() - formStartTimeRef.current) / 1000));
+
       const body = isEditMode
         ? { ...processedValues, editToken }
-        : { ...processedValues, respondentId, timeSpentMinutes };
+        : { ...processedValues, respondentId, timeSpentMinutes, responseDurationSeconds };
 
       const res = await fetch(url, {
         method,

@@ -3,15 +3,9 @@
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/Card";
 import { Spinner } from "@/components/ui/Spinner";
 import Link from "next/link";
 import { Field } from "@/types/form";
-import { EnhancedAnalytics } from "@/types/analytics";
-import { AnalyticsCard } from "@/components/analytics/AnalyticsCard";
-import { TimeSeriesChart } from "@/components/analytics/TimeSeriesChart";
-import { BarChart } from "@/components/analytics/BarChart";
-import { FieldAnalyticsCard } from "@/components/analytics/FieldAnalyticsCard";
 import ShareButton from "@/components/ShareButton";
 import { QuizScore } from "@/lib/scoring";
 import * as XLSX from "xlsx";
@@ -32,6 +26,42 @@ interface Submission {
   }>;
 }
 
+function formatDuration(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds <= 0) return "—";
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  if (mins === 0) return `${secs}s`;
+  return `${mins}m ${secs}s`;
+}
+
+function getResponseDurationSeconds(answersJson: Record<string, unknown>): number {
+  const autoTracked = answersJson.__responseDurationSeconds;
+  const autoSeconds =
+    typeof autoTracked === "number"
+      ? autoTracked
+      : typeof autoTracked === "string"
+        ? Number(autoTracked)
+        : NaN;
+
+  if (Number.isFinite(autoSeconds) && autoSeconds > 0) {
+    return Math.round(autoSeconds);
+  }
+
+  const reportedMinutes = answersJson.__timeSpentMinutes;
+  const reportedMinutesValue =
+    typeof reportedMinutes === "number"
+      ? reportedMinutes
+      : typeof reportedMinutes === "string"
+        ? Number(reportedMinutes)
+        : NaN;
+
+  if (Number.isFinite(reportedMinutesValue) && reportedMinutesValue > 0) {
+    return Math.round(reportedMinutesValue * 60);
+  }
+
+  return NaN;
+}
+
 export default function SubmissionsPage({ params }: { params: Promise<{ formId: string }> }) {
   const { status } = useSession();
   const router = useRouter();
@@ -39,10 +69,15 @@ export default function SubmissionsPage({ params }: { params: Promise<{ formId: 
   const [formTitle, setFormTitle] = useState("");
   const [fields, setFields] = useState<Field[]>([]);
   const [submissions, setSubmissions] = useState<Submission[]>([]);
-  const [analytics, setAnalytics] = useState<EnhancedAnalytics | null>(null);
+  const [filteredSubmissions, setFilteredSubmissions] = useState<Submission[] | null>(null);
+  const [filterQuery, setFilterQuery] = useState("");
+  const [filtering, setFiltering] = useState(false);
+  const [filterReason, setFilterReason] = useState<string | null>(null);
+  const [filterError, setFilterError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [selectedSubmission, setSelectedSubmission] = useState<Submission | null>(null);
-  const [activeTab, setActiveTab] = useState<'overview' | 'responses' | 'fields' | 'insights'>('responses');
+  const displaySubmissions = filteredSubmissions ?? submissions;
+  const hasQuizScores = useMemo(() => displaySubmissions.some((submission) => !!submission.score), [displaySubmissions]);
 
   const shareUrl = useMemo(() => {
     if (typeof window === "undefined" || !formId) return "";
@@ -77,36 +112,17 @@ export default function SubmissionsPage({ params }: { params: Promise<{ formId: 
     }
   }, [formId, router]);
 
-  const fetchAnalytics = useCallback(async () => {
-    try {
-      const response = await fetch(`/api/forms/${formId}/analytics`);
-      if (response.ok) {
-        const data = await response.json();
-        setAnalytics(data);
-      }
-    } catch (error) {
-      console.error("Error fetching analytics:", error);
-    }
-  }, [formId]);
-
   useEffect(() => {
     if (status === "authenticated" && formId) {
       fetchSubmissions();
-      fetchAnalytics();
     }
-  }, [status, formId, fetchSubmissions, fetchAnalytics]);
-
-  useEffect(() => {
-    if (analytics) {
-      setActiveTab('overview');
-    }
-  }, [analytics]);
+  }, [status, formId, fetchSubmissions]);
 
   const exportToCSV = () => {
-    if (submissions.length === 0) return;
+    if (displaySubmissions.length === 0) return;
 
     const headers = fields.map((f) => f.label).join(",");
-    const rows = submissions.map((submission) => {
+    const rows = displaySubmissions.map((submission) => {
       return fields
         .map((field) => {
           const value = submission.answersJson[field.id];
@@ -125,7 +141,7 @@ export default function SubmissionsPage({ params }: { params: Promise<{ formId: 
   };
 
   const exportToJSON = () => {
-    const data = submissions.map((submission) => ({
+    const data = displaySubmissions.map((submission) => ({
       id: submission.id,
       submittedAt: submission.createdAt,
       answers: submission.answersJson,
@@ -141,10 +157,10 @@ export default function SubmissionsPage({ params }: { params: Promise<{ formId: 
   };
 
   const copyToClipboard = () => {
-    if (submissions.length === 0) return;
+    if (displaySubmissions.length === 0) return;
 
     const headers = fields.map((f) => f.label).join("\t");
-    const rows = submissions.map((submission) => {
+    const rows = displaySubmissions.map((submission) => {
       return fields
         .map((field) => {
           const value = submission.answersJson[field.id];
@@ -160,9 +176,9 @@ export default function SubmissionsPage({ params }: { params: Promise<{ formId: 
   };
 
   const exportToExcel = () => {
-    if (submissions.length === 0) return;
+    if (displaySubmissions.length === 0) return;
 
-    const data = submissions.map((submission) => {
+    const data = displaySubmissions.map((submission) => {
       const row: Record<string, unknown> = {
         'Submission ID': submission.id,
         'Submitted At': new Date(submission.createdAt).toLocaleString(),
@@ -205,7 +221,7 @@ export default function SubmissionsPage({ params }: { params: Promise<{ formId: 
 
     // Add Title
     pdf.setFontSize(16);
-    pdf.text(`Response #${submissions.indexOf(selectedSubmission!) + 1}`, margin, yPosition);
+    pdf.text(`Response #${displaySubmissions.indexOf(selectedSubmission!) + 1}`, margin, yPosition);
     yPosition += 10;
 
     // Add Submission Date
@@ -289,7 +305,7 @@ export default function SubmissionsPage({ params }: { params: Promise<{ formId: 
                 {formTitle}
               </h1>
               <p className="text-sm text-black/60 font-bold">
-                {submissions.length} response{submissions.length !== 1 ? 's' : ''}
+                {displaySubmissions.length} response{displaySubmissions.length !== 1 ? 's' : ''}
               </p>
             </div>
           </div>
@@ -308,322 +324,71 @@ export default function SubmissionsPage({ params }: { params: Promise<{ formId: 
           )}
         </div>
 
-        {/* Tab Navigation */}
-        <div className="mb-6 flex justify-center">
-          <div className="flex gap-2 overflow-x-auto scrollbar-hidden pb-1">
-            {analytics && (
-              <button
-                onClick={() => setActiveTab('overview')}
-                className={`px-4 py-2 font-bold transition-all whitespace-nowrap text-sm rounded-lg border-2 ${activeTab === 'overview'
-                  ? 'bg-black text-white border-black'
-                  : 'bg-white text-black border-black/10 hover:border-black/30'
-                  }`}
-              >
-                Overview
-              </button>
-            )}
+        <div className="paper-card p-4 border-2 border-black/10 bg-white mb-6">
+          <div className="text-sm font-bold text-black mb-2">AI Response Filter</div>
+          <div className="flex flex-col md:flex-row gap-2">
+            <input
+              type="text"
+              value={filterQuery}
+              onChange={(e) => setFilterQuery(e.target.value)}
+              placeholder="e.g. show responses from students who mentioned budget issues"
+              className="flex-1 px-3 py-2 border-2 border-black/10 rounded-lg bg-white text-black font-bold focus:outline-none focus:border-black/30"
+            />
             <button
-              onClick={() => setActiveTab('responses')}
-              className={`px-4 py-2 font-bold transition-all whitespace-nowrap text-sm rounded-lg border-2 ${activeTab === 'responses'
-                ? 'bg-black text-white border-black'
-                : 'bg-white text-black border-black/10 hover:border-black/30'
-                }`}
+              onClick={async () => {
+                const query = filterQuery.trim();
+                if (!query || !formId) return;
+
+                setFiltering(true);
+                setFilterError(null);
+                try {
+                  const response = await fetch(`/api/forms/${formId}/submissions/filter`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ query }),
+                  });
+
+                  const data = await response.json();
+                  if (!response.ok) {
+                    throw new Error(data.error || "Failed to filter responses");
+                  }
+
+                  const idSet = new Set<string>(Array.isArray(data.matchedIds) ? data.matchedIds : []);
+                  setFilteredSubmissions(submissions.filter((submission) => idSet.has(submission.id)));
+                  setFilterReason(typeof data.reason === "string" ? data.reason : "Filtered by AI query");
+                } catch (error) {
+                  setFilterError(error instanceof Error ? error.message : "Failed to filter responses");
+                } finally {
+                  setFiltering(false);
+                }
+              }}
+              disabled={filtering || !filterQuery.trim()}
+              className="paper-button px-4 py-2 bg-black text-white border-2 border-black hover:bg-white hover:text-black font-bold disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Responses
+              {filtering ? "Filtering..." : "Apply Filter"}
             </button>
-            {analytics && (
-              <>
-                <button
-                  onClick={() => setActiveTab('fields')}
-                  className={`px-4 py-2 font-bold transition-all whitespace-nowrap text-sm rounded-lg border-2 ${activeTab === 'fields'
-                    ? 'bg-black text-white border-black'
-                    : 'bg-white text-black border-black/10 hover:border-black/30'
-                    }`}
-                >
-                  Field Analytics
-                </button>
-                <button
-                  onClick={() => setActiveTab('insights')}
-                  className={`px-4 py-2 font-bold transition-all whitespace-nowrap text-sm rounded-lg border-2 ${activeTab === 'insights'
-                    ? 'bg-black text-white border-black'
-                    : 'bg-white text-black border-black/10 hover:border-black/30'
-                    }`}
-                >
-                  Time Insights
-                </button>
-              </>
-            )}
+            <button
+              onClick={() => {
+                setFilteredSubmissions(null);
+                setFilterReason(null);
+                setFilterError(null);
+                setFilterQuery("");
+              }}
+              className="paper-button px-4 py-2 bg-white text-black border-2 border-black/20 hover:border-black/40 font-bold"
+            >
+              Clear
+            </button>
           </div>
+          {filterReason && (
+            <div className="text-xs text-black/60 font-bold mt-2">{filterReason}</div>
+          )}
+          {filterError && (
+            <div className="text-xs text-red-600 font-bold mt-2">{filterError}</div>
+          )}
         </div>
 
-        {/* Analytics Content */}
-        {analytics && activeTab === 'overview' && (
-          <div className="space-y-8 mb-8">
-            {/* Quiz Performance (if available) */}
-            {analytics.quizAnalytics && (
-              <div className="space-y-6">
-                <h3 className="text-lg font-bold font-paper text-black">
-                  Quiz Performance
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                  <AnalyticsCard
-                    title="Average Score"
-                    value={`${analytics.quizAnalytics.averageScore}%`}
-                    icon={
-                      <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                      </svg>
-                    }
-                    subtitle={`Median: ${analytics.quizAnalytics.medianScore}%`}
-                  />
-                  <AnalyticsCard
-                    title="Pass Rate"
-                    value={`${analytics.quizAnalytics.passRate}%`}
-                    icon={
-                      <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                    }
-                    subtitle="Students passed"
-                  />
-                  <AnalyticsCard
-                    title="Highest Score"
-                    value={`${analytics.quizAnalytics.topScore}%`}
-                    icon={
-                      <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
-                      </svg>
-                    }
-                    subtitle={`Lowest: ${analytics.quizAnalytics.lowScore}%`}
-                  />
-                </div>
-                <div className="grid grid-cols-1 gap-6">
-                  <BarChart
-                    title="Score Distribution"
-                    data={analytics.quizAnalytics.scoreDistribution}
-                    color="#000000"
-                    height={300}
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* Key Metrics */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-              <AnalyticsCard
-                title="Total Responses"
-                value={analytics.totalSubmissions}
-                icon={
-                  <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                  </svg>
-                }
-                trend={
-                  analytics.timeAnalytics.weeklyGrowth !== 0 ? {
-                    value: analytics.timeAnalytics.weeklyGrowth,
-                    direction: analytics.timeAnalytics.weeklyGrowth > 0 ? 'up' : 'down',
-                  } : undefined
-                }
-                subtitle="Weekly growth"
-              />
-
-              <AnalyticsCard
-                title="Avg per Day"
-                value={analytics.avgPerDay}
-                icon={
-                  <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                  </svg>
-                }
-                subtitle={`Trend: ${analytics.timeAnalytics.trendDirection}`}
-              />
-
-              <AnalyticsCard
-                title="Completion Rate"
-                value={`${Math.round(analytics.engagementMetrics.overallCompletionRate)}%`}
-                icon={
-                  <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                }
-                subtitle="Required fields filled"
-              />
-
-              <AnalyticsCard
-                title="Last 7 Days"
-                value={analytics.timeAnalytics.last7DaysCount}
-                icon={
-                  <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                }
-                subtitle={`${analytics.timeAnalytics.last30DaysCount} in last 30 days`}
-              />
-            </div>
-
-            {/* Submissions Over Time */}
-            <TimeSeriesChart
-              title="Submissions Over Time"
-              data={analytics.submissionsByDate}
-              color="#000000"
-              height={250}
-            />
-
-            {/* Additional Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-8">
-              <div className="paper-card p-6 border-2 border-black/10 bg-white">
-                <h4 className="text-lg font-bold font-paper mb-4 text-black">Response Velocity</h4>
-                <div className="space-y-3">
-                  <div className="flex justify-between py-2 border-b border-black/10">
-                    <span className="text-sm font-bold font-paper text-black/60">Submissions per Hour</span>
-                    <span className="text-sm font-bold font-paper text-black">
-                      {analytics.engagementMetrics.responseVelocity.toFixed(2)}
-                    </span>
-                  </div>
-                  <div className="flex justify-between py-2">
-                    <span className="text-sm font-bold font-paper text-black/60">Avg Time Between</span>
-                    <span className="text-sm font-bold font-paper text-black">
-                      {analytics.timeAnalytics.avgTimeBetweenSubmissions < 3600
-                        ? `${Math.round(analytics.timeAnalytics.avgTimeBetweenSubmissions / 60)} min`
-                        : `${(analytics.timeAnalytics.avgTimeBetweenSubmissions / 3600).toFixed(1)} hrs`}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="paper-card p-6 border-2 border-black/10 bg-white">
-                <h4 className="text-lg font-bold font-paper mb-4 text-black">Form Details</h4>
-                <div className="space-y-2">
-                  <div className="flex justify-between py-2 border-b border-black/10">
-                    <span className="text-sm font-bold font-paper text-black/60">Total Fields</span>
-                    <span className="text-sm font-bold font-paper text-black">
-                      {analytics.engagementMetrics.totalFields}
-                    </span>
-                  </div>
-                  <div className="flex justify-between py-2 border-b border-black/10">
-                    <span className="text-sm font-bold font-paper text-black/60">Required Fields</span>
-                    <span className="text-sm font-bold font-paper text-black">
-                      {analytics.engagementMetrics.requiredFields}
-                    </span>
-                  </div>
-                  <div className="flex justify-between py-2 border-b border-black/10">
-                    <span className="text-sm font-bold font-paper text-black/60">First Response</span>
-                    <span className="text-sm font-bold font-paper text-black">
-                      {analytics.firstSubmission
-                        ? new Date(analytics.firstSubmission).toLocaleDateString()
-                        : 'N/A'}
-                    </span>
-                  </div>
-                  <div className="flex justify-between py-2">
-                    <span className="text-sm font-bold font-paper text-black/60">Latest Response</span>
-                    <span className="text-sm font-bold font-paper text-black">
-                      {analytics.lastSubmission
-                        ? new Date(analytics.lastSubmission).toLocaleDateString()
-                        : 'N/A'}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Field Analytics Tab */}
-        {analytics && activeTab === 'fields' && (
-          <div className="space-y-6 mb-8">
-            <div className="text-sm font-bold font-paper text-black/60">
-              Detailed analytics for each field in your form
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {Object.entries(analytics.fieldStats).map(([fieldId, fieldAnalytics]) => (
-                <FieldAnalyticsCard
-                  key={fieldId}
-                  fieldId={fieldId}
-                  analytics={fieldAnalytics}
-                  totalSubmissions={analytics.totalSubmissions}
-                />
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Time Insights Tab */}
-        {analytics && activeTab === 'insights' && (
-          <div className="space-y-6 mb-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <BarChart
-                title="Submissions by Hour of Day"
-                data={analytics.timeAnalytics.submissionsByHour}
-                labels={{
-                  0: '12 AM', 1: '1 AM', 2: '2 AM', 3: '3 AM', 4: '4 AM', 5: '5 AM',
-                  6: '6 AM', 7: '7 AM', 8: '8 AM', 9: '9 AM', 10: '10 AM', 11: '11 AM',
-                  12: '12 PM', 13: '1 PM', 14: '2 PM', 15: '3 PM', 16: '4 PM', 17: '5 PM',
-                  18: '6 PM', 19: '7 PM', 20: '8 PM', 21: '9 PM', 22: '10 PM', 23: '11 PM',
-                }}
-                color="#000000"
-                height={350}
-              />
-
-              <BarChart
-                title="Submissions by Day of Week"
-                data={analytics.timeAnalytics.submissionsByDayOfWeek}
-                labels={{
-                  0: 'Sunday',
-                  1: 'Monday',
-                  2: 'Tuesday',
-                  3: 'Wednesday',
-                  4: 'Thursday',
-                  5: 'Friday',
-                  6: 'Saturday',
-                }}
-                color="#4b5563"
-                height={350}
-              />
-            </div>
-
-            <div className="mt-6 py-4 border-t border-black/10">
-              <h4 className="text-lg font-bold font-paper mb-4 text-black">Peak Activity Times</h4>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="paper-card p-4 border-2 border-black/10 bg-white">
-                  <div className="text-xs uppercase tracking-wide mb-1 font-bold font-paper text-black/60">
-                    Peak Hour
-                  </div>
-                  <div className="text-xl font-bold font-paper text-black">
-                    {analytics.timeAnalytics.peakHour !== null
-                      ? analytics.timeAnalytics.peakHour === 0
-                        ? '12 AM'
-                        : analytics.timeAnalytics.peakHour < 12
-                          ? `${analytics.timeAnalytics.peakHour} AM`
-                          : analytics.timeAnalytics.peakHour === 12
-                            ? '12 PM'
-                            : `${analytics.timeAnalytics.peakHour - 12} PM`
-                      : 'N/A'}
-                  </div>
-                  <div className="text-xs mt-1 font-bold font-paper text-black/60">
-                    Most submissions received
-                  </div>
-                </div>
-
-                <div className="paper-card p-4 border-2 border-black/10 bg-white">
-                  <div className="text-xs uppercase tracking-wide mb-1 font-bold font-paper text-black/60">
-                    Peak Day
-                  </div>
-                  <div className="text-xl font-bold font-paper text-black">
-                    {analytics.timeAnalytics.peakDayOfWeek !== null
-                      ? ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][analytics.timeAnalytics.peakDayOfWeek]
-                      : 'N/A'}
-                  </div>
-                  <div className="text-xs mt-1 font-bold font-paper text-black/60">
-                    Most active day of week
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
         {/* Export Buttons */}
-        {activeTab === 'responses' && submissions.length > 0 && (
+        {displaySubmissions.length > 0 && (
           <div className="flex flex-wrap gap-2 sm:gap-3 mb-6">
             <button
               onClick={exportToCSV}
@@ -659,8 +424,8 @@ export default function SubmissionsPage({ params }: { params: Promise<{ formId: 
         )}
 
         {/* Submissions List */}
-        {activeTab === 'responses' && (
-          submissions.length === 0 ? (
+        {
+          displaySubmissions.length === 0 ? (
             <div className="text-center py-12 font-paper">
               <div className="mb-4">
                 <svg
@@ -693,7 +458,8 @@ export default function SubmissionsPage({ params }: { params: Promise<{ formId: 
                   <tr>
                     <th className="px-4 py-3 whitespace-nowrap">#</th>
                     <th className="px-4 py-3 whitespace-nowrap">Submitted At</th>
-                    {analytics?.quizAnalytics && (
+                    <th className="px-4 py-3 whitespace-nowrap">Time Taken</th>
+                    {hasQuizScores && (
                       <th className="px-4 py-3 whitespace-nowrap">Score</th>
                     )}
                     {fields.map((field) => (
@@ -705,7 +471,7 @@ export default function SubmissionsPage({ params }: { params: Promise<{ formId: 
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-black/10">
-                  {submissions.map((submission, index) => (
+                  {displaySubmissions.map((submission, index) => (
                     <tr
                       key={submission.id}
                       className="group transition-colors hover:bg-black/5 cursor-pointer"
@@ -717,7 +483,10 @@ export default function SubmissionsPage({ params }: { params: Promise<{ formId: 
                       <td className="px-4 py-3 whitespace-nowrap font-bold text-black/60">
                         {new Date(submission.createdAt).toLocaleString()}
                       </td>
-                      {analytics?.quizAnalytics && (
+                      <td className="px-4 py-3 whitespace-nowrap font-bold text-black/70">
+                        {formatDuration(getResponseDurationSeconds(submission.answersJson))}
+                      </td>
+                      {hasQuizScores && (
                         <td className="px-4 py-3 whitespace-nowrap">
                           {submission.score ? (
                             <span
@@ -782,7 +551,7 @@ export default function SubmissionsPage({ params }: { params: Promise<{ formId: 
               </table>
             </div>
           )
-        )}
+        }
 
         {/* Submission Detail Modal */}
         {selectedSubmission && (
@@ -800,7 +569,7 @@ export default function SubmissionsPage({ params }: { params: Promise<{ formId: 
                 <div className="mb-6">
                   <div className="flex items-center justify-between">
                     <h3 className="text-2xl font-bold font-paper text-black">
-                      Response #{submissions.indexOf(selectedSubmission) + 1}
+                      Response #{displaySubmissions.indexOf(selectedSubmission) + 1}
                     </h3>
                     <div className="flex items-center gap-2">
                       <button

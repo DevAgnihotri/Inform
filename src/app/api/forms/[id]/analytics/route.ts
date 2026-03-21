@@ -112,6 +112,35 @@ export async function GET(_req: NextRequest, context: { params: Promise<{ id: st
       ? timeDiffs.reduce((a, b) => a + b, 0) / timeDiffs.length
       : 0;
 
+    // Completion time analytics from required submit-time prompt
+    const completionTimes = submissions
+      .map((s) => {
+        const value = (s.answersJson as Record<string, unknown>).__timeSpentMinutes;
+        const parsed = typeof value === "number" ? value : typeof value === "string" ? Number(value) : NaN;
+        return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+      })
+      .filter((v): v is number => v !== null);
+
+    const avgCompletionMinutes = completionTimes.length > 0
+      ? completionTimes.reduce((a, b) => a + b, 0) / completionTimes.length
+      : null;
+    const minCompletionMinutes = completionTimes.length > 0 ? Math.min(...completionTimes) : null;
+    const maxCompletionMinutes = completionTimes.length > 0 ? Math.max(...completionTimes) : null;
+
+    const responseDurations = submissions
+      .map((s) => {
+        const value = (s.answersJson as Record<string, unknown>).__responseDurationSeconds;
+        const parsed = typeof value === "number" ? value : typeof value === "string" ? Number(value) : NaN;
+        return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+      })
+      .filter((v): v is number => v !== null);
+
+    const avgResponseDurationSeconds = responseDurations.length > 0
+      ? responseDurations.reduce((a, b) => a + b, 0) / responseDurations.length
+      : null;
+    const minResponseDurationSeconds = responseDurations.length > 0 ? Math.min(...responseDurations) : null;
+    const maxResponseDurationSeconds = responseDurations.length > 0 ? Math.max(...responseDurations) : null;
+
     // ===== FIELD-SPECIFIC ANALYTICS =====
     const fieldStats: Record<string, any> = {};
 
@@ -311,6 +340,21 @@ export async function GET(_req: NextRequest, context: { params: Promise<{ id: st
         totalFields: fields.length,
         requiredFields: requiredFields.length,
         blockedAttempts: form.closedSubmissionAttempts,
+      },
+
+      // Completion-time metrics
+      completionTimeMetrics: {
+        averageMinutes: avgCompletionMinutes === null ? null : Math.round(avgCompletionMinutes * 100) / 100,
+        minMinutes: minCompletionMinutes,
+        maxMinutes: maxCompletionMinutes,
+        responsesWithTime: completionTimes.length,
+      },
+
+      responseDurationMetrics: {
+        averageSeconds: avgResponseDurationSeconds === null ? null : Math.round(avgResponseDurationSeconds),
+        minSeconds: minResponseDurationSeconds,
+        maxSeconds: maxResponseDurationSeconds,
+        responsesWithDuration: responseDurations.length,
       },
 
       // Quiz analytics

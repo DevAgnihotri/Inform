@@ -175,11 +175,13 @@ export default function EmbedFormRenderer({
         return;
       }
 
+      const responseDurationSeconds = Math.max(1, Math.round((Date.now() - formStartTimeRef.current) / 1000));
+
       try {
         const response = await fetch(`/api/forms/${formId}/submit`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...data, respondentId, timeSpentMinutes }),
+          body: JSON.stringify({ ...data, respondentId, timeSpentMinutes, responseDurationSeconds }),
         });
 
         if (!response.ok) {

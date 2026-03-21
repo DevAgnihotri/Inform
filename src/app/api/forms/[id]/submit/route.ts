@@ -75,9 +75,35 @@ export async function POST(req: NextRequest, context: { params: Promise<{ id: st
     // Extract file metadata and respondentId if present
     const fileMetadata: FileMetadata[] = body._fileMetadata || [];
     const respondentId = body.respondentId;
+    const rawTimeSpentMinutes = body.timeSpentMinutes;
+    const rawResponseDurationSeconds = body.responseDurationSeconds;
+
+    const parsedTimeSpentMinutes =
+      typeof rawTimeSpentMinutes === "number"
+        ? rawTimeSpentMinutes
+        : typeof rawTimeSpentMinutes === "string"
+          ? Number(rawTimeSpentMinutes)
+          : NaN;
+
+    if (!Number.isFinite(parsedTimeSpentMinutes) || parsedTimeSpentMinutes <= 0) {
+      return NextResponse.json({ error: "Time spent is required and must be greater than 0." }, { status: 400 });
+    }
+
+    const parsedResponseDurationSeconds =
+      typeof rawResponseDurationSeconds === "number"
+        ? rawResponseDurationSeconds
+        : typeof rawResponseDurationSeconds === "string"
+          ? Number(rawResponseDurationSeconds)
+          : NaN;
 
     delete body._fileMetadata; // Remove metadata from answers
     delete body.respondentId; // Remove respondentId from answers
+    delete body.timeSpentMinutes; // Normalize and store under internal key
+    delete body.responseDurationSeconds;
+    body.__timeSpentMinutes = Math.round(parsedTimeSpentMinutes * 100) / 100;
+    if (Number.isFinite(parsedResponseDurationSeconds) && parsedResponseDurationSeconds > 0) {
+      body.__responseDurationSeconds = Math.round(parsedResponseDurationSeconds);
+    }
 
     // Check for previous submission if limited
     if (form.limitOneResponse && respondentId) {

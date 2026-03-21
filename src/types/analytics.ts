@@ -51,6 +51,21 @@ export interface EngagementMetrics {
   responseVelocity: number; // submissions per hour
   totalFields: number;
   requiredFields: number;
+  blockedAttempts?: number;
+}
+
+export interface CompletionTimeMetrics {
+  averageMinutes: number | null;
+  minMinutes: number | null;
+  maxMinutes: number | null;
+  responsesWithTime: number;
+}
+
+export interface ResponseDurationMetrics {
+  averageSeconds: number | null;
+  minSeconds: number | null;
+  maxSeconds: number | null;
+  responsesWithDuration: number;
 }
 
 export interface QuizAnalytics {
@@ -78,6 +93,12 @@ export interface EnhancedAnalytics {
   
   // Engagement metrics
   engagementMetrics: EngagementMetrics;
+
+  // Completion-time metrics
+  completionTimeMetrics?: CompletionTimeMetrics;
+
+  // Auto measured response duration metrics
+  responseDurationMetrics?: ResponseDurationMetrics;
 
   // Quiz analytics
   quizAnalytics?: QuizAnalytics;
