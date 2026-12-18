@@ -1,311 +1,110 @@
-# 🎤 Inform - AI-Powered Form Builder
+<!-- MONOCHROME PROFILE README -->
 
-> Transform conversations into forms in seconds using **Google Gemini 3 API**
+<div align="center">
 
-[![Built with Gemini 3](https://img.shields.io/badge/Built%20with-Gemini%203-blue?style=for-the-badge&logo=google)](https://ai.google.dev/)
-[![Next.js](https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
-[![Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=for-the-badge&logo=vercel)](https://vercel.com/)
+<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=32&duration=2500&pause=900&color=FFFFFF&center=true&vCenter=true&width=900&height=70&lines=DEV+AGNIOH%5BTRI%5D;BUILDING+WITH+AI;SHIP+WHAT+MATTERS" alt="Animated introduction" />
 
----
+### **Developer · Builder · AI Systems Engineer**
 
-## 🌟 Overview
+[![Followers](https://img.shields.io/github/followers/DevAgnihotri?label=Followers&style=for-the-badge&logo=github&logoColor=white&labelColor=111111&color=555555)](https://github.com/DevAgnihotri)
+[![Profile Views](https://komarev.com/ghpvc/?username=DevAgnihotri&style=for-the-badge&color=555555&label=PROFILE+VIEWS)](https://github.com/DevAgnihotri)
 
-**Inform** is an AI-powered form builder that transforms natural language into fully functional, production-ready forms in seconds. Simply describe what you need—or better yet, **speak it**—and watch as Gemini 3 creates a professional form instantly.
-
-### ✨ Key Features
-
-- 🎤 **Voice Mode** - Speak your form requirements hands-free with smart auto-stop
-- 🤖 **AI-Powered** - Gemini 3 understands context and creates appropriate fields
-- 📱 **Mobile-Optimized** - Works flawlessly on iOS and Android
-- 🔄 **Real-Time Collaboration** - Multiple users can edit simultaneously
-- 📊 **Analytics Dashboard** - Track submissions and insights
-- 🌐 **Embed Anywhere** - Generate embed codes for any website
+</div>
 
 ---
 
-### Quick Preview
+## `> whoami`
 
-![Inform Landing Page](https://i.imgur.com/Y6JkRtj.png)
+```text
+Name     -> Dev Agnihotri
+Focus    -> Agentic AI · Full-stack · Data Science
+Current  -> Turning complex ideas into focused products
+Belief   -> Clean systems. Sharp interfaces. Real impact.
+Status   -> Always building / always learning
+```
+
+I build practical systems at the intersection of **AI, software engineering, and user experience**—from voice-powered form generation to agentic customer support and financial intelligence.
+
+<br>
+
+<div align="center">
+
+<a href="https://github.com/DevAgnihotri/Inform">
+  <img src="https://github-readme-stats.vercel.app/api/pin/?username=DevAgnihotri&repo=Inform&theme=dark&hide_border=true&title_color=FFFFFF&icon_color=AAAAAA&text_color=CCCCCC&bg_color=0D1117" />
+</a>
+<a href="https://github.com/DevAgnihotri/Voxnerve">
+  <img src="https://github-readme-stats.vercel.app/api/pin/?username=DevAgnihotri&repo=Voxnerve&theme=dark&hide_border=true&title_color=FFFFFF&icon_color=AAAAAA&text_color=CCCCCC&bg_color=0D1117" />
+</a>
+<a href="https://github.com/DevAgnihotri/DET">
+  <img src="https://github-readme-stats.vercel.app/api/pin/?username=DevAgnihotri&repo=DET&theme=dark&hide_border=true&title_color=FFFFFF&icon_color=AAAAAA&text_color=CCCCCC&bg_color=0D1117" />
+</a>
+<a href="https://github.com/DevAgnihotri/Data-Science">
+  <img src="https://github-readme-stats.vercel.app/api/pin/?username=DevAgnihotri&repo=Data-Science&theme=dark&hide_border=true&title_color=FFFFFF&icon_color=AAAAAA&text_color=CCCCCC&bg_color=0D1117" />
+</a>
+
+</div>
 
 ---
 
-## 🚀 Getting Started
+## `> arsenal`
 
-### Prerequisites
+<div align="center">
 
-- Node.js 18+ and npm
-- PostgreSQL database
-- Google Gemini API key ([Get one here](https://ai.google.dev/))
+![Python](https://img.shields.io/badge/Python-111111?style=for-the-badge&logo=python&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-111111?style=for-the-badge&logo=typescript&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-111111?style=for-the-badge&logo=javascript&logoColor=white)
+![React](https://img.shields.io/badge/React-111111?style=for-the-badge&logo=react&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-111111?style=for-the-badge&logo=nextdotjs&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-111111?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-111111?style=for-the-badge&logo=postgresql&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-111111?style=for-the-badge&logo=prisma&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-111111?style=for-the-badge&logo=docker&logoColor=white)
+![Git](https://img.shields.io/badge/Git-111111?style=for-the-badge&logo=git&logoColor=white)
+![TensorFlow](https://img.shields.io/badge/TensorFlow-111111?style=for-the-badge&logo=tensorflow&logoColor=white)
+![Google Gemini](https://img.shields.io/badge/Google%20Gemini-111111?style=for-the-badge&logo=googlegemini&logoColor=white)
 
-### Installation
-
-1. **Clone the repository**
-
-```bash
-git clone https://github.com/yourusername/Inform.git
-cd Inform
-```
-
-2. **Install dependencies**
-
-```bash
-npm install
-```
-
-3. **Set up environment variables**
-
-Create a `.env` file in the root directory:
-
-```env
-# Database
-DATABASE_URL="postgresql://user:password@localhost:5432/Inform"
-
-# NextAuth
-NEXTAUTH_URL="http://localhost:3000"
-NEXTAUTH_SECRET="your-secret-here" # Generate with: openssl rand -base64 32
-
-# Google OAuth
-GOOGLE_CLIENT_ID="your-google-client-id"
-GOOGLE_CLIENT_SECRET="your-google-client-secret"
-
-# Gemini API
-GEMINI_API_KEY="your-gemini-api-key"
-
-# Pusher (for real-time collaboration)
-NEXT_PUBLIC_PUSHER_APP_KEY="your-pusher-key"
-NEXT_PUBLIC_PUSHER_CLUSTER="your-cluster"
-PUSHER_APP_ID="your-app-id"
-PUSHER_SECRET="your-secret"
-
-# Vercel Blob (optional, for file uploads)
-BLOB_READ_WRITE_TOKEN="your-blob-token"
-```
-
-4. **Set up the database**
-
-```bash
-npx prisma generate
-npx prisma db push
-```
-
-5. **Run the development server**
-
-```bash
-npm run dev
-```
-
-6. **Open your browser**
-
-Visit [http://localhost:3000](http://localhost:3000)
+</div>
 
 ---
 
-## 🏗️ Tech Stack
+## `> github --metrics`
 
-### Frontend
-- **Next.js 16** - React framework with App Router
-- **TypeScript** - Type safety throughout
-- **Tailwind CSS** - Custom "paper wireframe" theme
-- **React Hooks** - State management
+<div align="center">
 
-### Backend
-- **Next.js API Routes** - Serverless functions
-- **Prisma ORM** - Type-safe database access
-- **PostgreSQL** - Production database
-- **NextAuth.js** - Authentication
+<img height="170" src="https://github-readme-stats.vercel.app/api?username=DevAgnihotri&show_icons=true&hide_border=true&theme=dark&title_color=FFFFFF&icon_color=AAAAAA&text_color=CCCCCC&bg_color=0D1117&rank_icon=github" />
+<img height="170" src="https://github-readme-stats.vercel.app/api/top-langs/?username=DevAgnihotri&layout=compact&hide_border=true&theme=dark&title_color=FFFFFF&text_color=CCCCCC&bg_color=0D1117&langs_count=8" />
 
-### AI Integration
-- **Google Gemini 3 API** - Natural language processing
-  - Gemini Pro (Text generation)
-  - Gemini Vision (Image analysis)
-  - Gemini Embeddings (Semantic search)
-  - Function Calling (Structured output)
+<br>
 
-### Voice Technology
-- **Web Speech API** - Browser-native speech recognition
-- **Web Audio API** - Audio level visualization
-- **Custom React Hooks** - Voice state management
+<img src="https://streak-stats.demolab.com?user=DevAgnihotri&theme=github-dark&hide_border=true&border_radius=8&background=0D1117&ring=FFFFFF&fire=AAAAAA&currStreakLabel=FFFFFF&sideLabels=CCCCCC&dates=777777" alt="GitHub streak" />
 
-### Real-Time
-- **Pusher** - WebSocket-based collaboration
-- **SWR** - Data fetching with caching
+<br>
+
+<img src="https://github-readme-activity-graph.vercel.app/graph?username=DevAgnihotri&bg_color=0D1117&color=CCCCCC&line=FFFFFF&point=FFFFFF&area=true&area_color=333333&hide_border=true&custom_title=CONTRIBUTION%20GRAPH" alt="Contribution graph" />
+
+</div>
 
 ---
 
-## 🎤 Voice Mode Architecture
+## `> now.building`
 
-The Voice Mode feature is the standout innovation of Inform:
-
-```
-User Speech → Web Speech API → Text Transcript 
-           ↓
-Gemini 3 API → Form Structure → React Components
-```
-
-### Key Features:
-- ✅ **Smart Auto-Stop** - Detects 3 seconds of silence
-- ✅ **Real-Time Transcription** - See your words as you speak
-- ✅ **Audio Visualization** - 5-bar audio level indicator
-- ✅ **Mobile-Optimized** - iOS/Android specific handling
-- ✅ **Zero Backend** - Runs entirely client-side
-
-### Mobile Optimization:
-
-**iOS Safari:**
-- Single-shot mode with auto-restart
-- 300ms delay between restarts
-- Explicit permission handling
-
-**Android Chrome:**
-- Continuous mode with error recovery
-- 150ms restart delay
-- Retry logic (up to 5 attempts)
-
----
-
-## 🤖 Gemini 3 Integration
-
-Inform leverages Gemini 3 extensively:
-
-### Text Generation
-```typescript
-// Natural language → Structured form
-const form = await generateForm("I need a contact form with name, email, and message");
-```
-
-### Vision API
-```typescript
-// Image → Form fields (OCR)
-const form = await scanForm(imageFile);
-```
-
-### Function Calling
-```typescript
-// Ensures consistent JSON output
-const schema = {
-  title: "string",
-  fields: [{ type: "string", label: "string", required: "boolean" }]
-};
-```
-
----
-
-## 📂 Project Structure
-
-```
-Inform/
-├── src/
-│   ├── app/                    # Next.js App Router
-│   │   ├── page.tsx           # Homepage
-│   │   ├── dashboard/         # Dashboard page
-│   │   └── api/               # API routes
-│   │       ├── ai/            # Gemini integration
-│   │       └── forms/         # Form CRUD
-│   ├── components/            # React components
-│   │   ├── voice/             # Voice Mode components
-│   │   │   ├── VoiceMode.tsx
-│   │   │   └── VoiceModeLazy.tsx
-│   │   └── builder/           # Form builder
-│   ├── hooks/                 # Custom React hooks
-│   │   └── useVoiceInput.ts   # Voice state management
-│   ├── lib/                   # Utilities
-│   │   └── speechRecognition.ts # Web Speech API wrapper
-│   └── types/                 # TypeScript types
-├── prisma/
-│   └── schema.prisma          # Database schema
-├── public/                    # Static assets
-└── package.json
-```
-
----
-
-## 🎨 Design Philosophy
-
-Inform features a unique **"Paper Wireframe"** aesthetic:
-
-- ✏️ Hand-drawn style (Patrick Hand font)
-- ⚫ Black & white color scheme
-- 📏 No shadows, clean 2px borders
-- 📐 Consistent 8px spacing grid
-- 🎯 Minimal and focused UI
-
----
-
-## 🚀 Deployment
-
-### Deploy to Vercel (Recommended)
-
-1. **Push to GitHub**
-
-```bash
-git add .
-git commit -m "Ready for deployment"
-git push origin main
-```
-
-2. **Deploy to Vercel**
-
-```bash
-npm i -g vercel
-vercel --prod
-```
-
-3. **Set environment variables** in Vercel dashboard
-
-4. **Done!** Your app is live 🎉
-
-### Environment Variables Checklist
-
-Make sure to set these in Vercel:
-- ✅ `DATABASE_URL`
-- ✅ `NEXTAUTH_URL` (your Vercel URL)
-- ✅ `NEXTAUTH_SECRET`
-- ✅ `GOOGLE_CLIENT_ID`
-- ✅ `GOOGLE_CLIENT_SECRET`
-- ✅ `GEMINI_API_KEY`
-- ✅ `NEXT_PUBLIC_PUSHER_APP_KEY`
-- ✅ `PUSHER_APP_ID`
-- ✅ `PUSHER_SECRET`
-
----
-
-## 📊 Performance
-
-- ⚡ **Voice Activation**: < 500ms
-- 🎯 **Transcription Latency**: < 1000ms
-- 🚀 **Form Generation**: < 3 seconds
-- 📦 **Voice Module Bundle**: ~35KB (lazy-loaded)
-- 💯 **Lighthouse Score**: 95+
-
----
-
-## 🎯 Use Cases
-
-### For Teachers
-- Create quizzes with automatic scoring
-- Build registration forms for classes
-- Collect feedback from students
-
-### For Event Organizers
-- Registration forms with custom fields
-- RSVP forms with dietary restrictions
-- Feedback surveys
-
-### For Businesses
-- Contact forms
-- Lead generation forms
-- Customer feedback surveys
-- Job application forms
-- And a lot more
-
+| Project | Mission |
+|:--|:--|
+| **[Inform](https://github.com/DevAgnihotri/Inform)** | Voice-driven AI form builder for fast, production-ready forms |
+| **[VoxNerve](https://github.com/DevAgnihotri/Voxnerve)** | Agentic AI system for intelligent customer support operations |
+| **[DET](https://github.com/DevAgnihotri/DET)** | AI financial news assistant with translation and fact verification |
+| **[DEREZZ](https://github.com/DevAgnihotri/DEREZZ)** | Weekly planning and idea-pressure-testing workspace for founders |
 
 ---
 
 <div align="center">
 
-**Built with ❤️ and Google Gemini 3**
+### **Open to ambitious ideas and meaningful collaborations.**
 
-⭐ Star this repo if you find it helpful!
+<a href="https://github.com/DevAgnihotri">
+  <img src="https://img.shields.io/badge/GITHUB-0D1117?style=for-the-badge&logo=github&logoColor=white&labelColor=111111" />
+</a>
+
+<img src="https://capsule-render.vercel.app/api?type=waving&height=120&section=footer&text=BUILD%20.%20BREAK%20.%20LEARN%20.%20REPEAT&fontSize=22&fontAlignY=65&fontColor=FFFFFF&color=0D1117&animation=twinkling" alt="Footer animation" />
 
 </div>
