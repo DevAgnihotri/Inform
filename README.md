@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=32&duration=2500&pause=900&color=FFFFFF&center=true&vCenter=true&width=900&height=70&lines=DEV+AGNIOH%5BTRI%5D;BUILDING+WITH+AI;SHIP+WHAT+MATTERS" alt="Animated introduction" />
+<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=32&duration=2500&pause=900&color=FFFFFF&center=true&vCenter=true&width=900&height=70&lines=DEV+AGNIHOTRI;BUILDING+WITH+AI;SHIP+WHAT+MATTERS" alt="Animated introduction" />
 
 ### **Developer · Builder · AI Systems Engineer**
 
